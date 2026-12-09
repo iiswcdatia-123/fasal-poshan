@@ -228,6 +228,8 @@ input[type=date]::-webkit-calendar-picker-indicator{width:28px;height:28px;curso
 .drow input{flex:1;min-width:200px;max-width:320px}
 .dsel{margin-top:12px;background:var(--gl);border-radius:10px;padding:10px 12px;font-size:19px;color:var(--g2)}
 .dsel b{font-size:22px} .dsel span{font-size:16px;color:var(--mut)}
+.prod .q .qb strong .plus{display:block;font-size:19px;white-space:nowrap;margin-top:2px}
+.prod .q .qb strong{white-space:normal}
 
 </style>
 <!--
@@ -1318,11 +1320,19 @@ function soilTestCard(adj) {
     ${others.length ? `<div style="margin-top:8px">${ul(others)}</div>` : ''}
     <details style="margin-top:8px"><summary class="small mut">वैज्ञानिक विवरण (केंद्र के लिए)</summary>${table}</details>`, 'background:#F3E5F5');
 }
-// कितनी बोरी खरीदें — पूरी बोरी में (ऊपर की ओर पूरा)
-const bagsToBuy = (p) => Math.max(1, Math.ceil((p.kg - 0.5) / p.bagSize));
+// बोरी + बचे किलो — जैसे 46 किलो = 1 बोरी + 1 किलो (45 किलो की बोरी)
+function bagParts(p) {
+  const full = Math.floor((p.kg + 0.5) / p.bagSize), rem = Math.round(p.kg - full * p.bagSize);
+  return { full, rem: rem < 1 ? 0 : rem };
+}
+function bagHtml(p) {
+  const { full, rem } = bagParts(p);
+  if (full === 0) return `<strong>${rem} किलो</strong><em>खुली लें (बोरी से कम)</em>`;
+  return `<strong>${full} बोरी${rem ? ` <span class="plus">+ ${rem} किलो</span>` : ''}</strong><em>${p.bagSize} किलो वाली बोरी</em>`;
+}
 const prodRow = (p) => `<div class="prod ${p.available ? '' : 'miss'}"><div class="nm"><b>${esc(p.name)}${p.available ? '' : ' ❌ आपके पास नहीं'}</b><span>${esc(p.purpose)}</span></div>
   <div class="q"><div class="qk"><small>खेत में डालें</small><b>${fmt(p.kg, 0)} किलो</b></div>
-  ${p.bagSize > 1 ? `<div class="qb"><small>बाज़ार से खरीदें</small><strong>🛍️ ${bagsToBuy(p)} बोरी</strong><em>${p.bagSize} किलो वाली</em></div>` : ''}</div></div>`;
+  ${p.bagSize > 1 ? `<div class="qb"><small>🛍️ बाज़ार से लें</small>${bagHtml(p)}</div>` : ''}</div></div>`;
 
 function tabSchedule(plan) {
   const c = RES.crop;
