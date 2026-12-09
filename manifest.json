@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "फसल पोषण — ICAR-IISWC दतिया",
+  "short_name": "फसल पोषण",
+  "description": "बुन्देलखण्ड के किसानों के लिए फसल अनुसार खाद की सलाह, मिट्टी जाँच से खाद, खाद गणक, उन्नत किस्में, मौसम व सिंचाई सलाह — ICAR-IISWC अनुसंधान केंद्र, दतिया",
+  "lang": "hi",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F4F7F1",
+  "theme_color": "#2E7D32",
+  "categories": ["agriculture", "education", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "खाद की सलाह", "short_name": "खाद सलाह", "url": "./#/advice", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "खाद गणक", "short_name": "खाद गणक", "url": "./#/calc", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "मौसम व सिंचाई सलाह", "short_name": "सिंचाई", "url": "./#/weather", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "screenshot-1.png", "sizes": "800x1600", "type": "image/png", "form_factor": "narrow", "label": "होम पेज" },
+    { "src": "screenshot-2.png", "sizes": "800x1600", "type": "image/png", "form_factor": "narrow", "label": "खाद की सलाह" },
+    { "src": "screenshot-3.png", "sizes": "800x1600", "type": "image/png", "form_factor": "narrow", "label": "मौसम व सिंचाई सलाह" }
+  ]
+}
