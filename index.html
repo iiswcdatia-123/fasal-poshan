@@ -72,7 +72,7 @@ h2{font-size:23px;margin:20px 0 10px;color:var(--g2)}
 .chip{border:2px solid #b9c8b4;background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:18px;cursor:pointer;min-height:44px;color:var(--ink)}
 .chip.on{border-color:var(--g);background:var(--gl);font-weight:700}
 label.lbl{display:block;font-weight:700;margin:16px 0 6px;font-size:20px}
-input[type=text],input[type=tel],input[type=number],input[type=password],select{
+input[type=text],input[type=tel],input[type=number],input[type=password],input[type=date],select{
   width:100%;font:inherit;font-size:21px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff}
 input:focus,select:focus{outline:none;border-color:var(--g)}
 .check{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;
@@ -217,6 +217,17 @@ p.big{font-size:20px}
 @media(max-width:700px){.wxr .it{width:100cqw;justify-content:center;padding:12px 8px;font-size:16px;overflow:hidden}}
 .wxr .go{display:flex;align-items:center;gap:6px;line-height:1.15;font-size:17px;text-align:left}
 .wxr .go span:first-child{font-size:22px}
+
+/* तारीख चुनना */
+input[type=date]{min-height:54px;color:var(--ink);background:#fff;cursor:pointer}
+input[type=date]::-webkit-calendar-picker-indicator{width:28px;height:28px;cursor:pointer}
+.dbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:12px 0}
+.dbox .lbl{margin-top:10px}
+.drow{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.drow span{font-size:16px;color:var(--mut)}
+.drow input{flex:1;min-width:200px;max-width:320px}
+.dsel{margin-top:12px;background:var(--gl);border-radius:10px;padding:10px 12px;font-size:19px;color:var(--g2)}
+.dsel b{font-size:22px} .dsel span{font-size:16px;color:var(--mut)}
 
 </style>
 <!--
@@ -1619,9 +1630,10 @@ routes.weather = () => {
   h += card('💧 अगली सिंचाई कब करें?', `
     <label class="lbl">फसल</label><select onchange="IR.crop=this.value;IR.res=null">${cropOpts.map((n) => `<option ${IR.crop === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
     <label class="lbl">मिट्टी</label><div class="chips">${soils.map((so) => `<button class="chip ${IR.soil === so.name ? 'on' : ''}" onclick="IR.soil='${so.name}';IR.res=null;irRender()">${so.name}</button>`).join('')}</div>
-    <label class="lbl">बुवाई की तारीख</label><input type="date" max="${today}" value="${IR.sow}" onchange="IR.sow=this.value;IR.res=null">
-    <label class="lbl">पिछली सिंचाई (या पलेवा/तेज़ बारिश) की तारीख</label><input type="date" max="${today}" value="${IR.last}" onchange="IR.last=this.value;IR.res=null">
-    <p class="mut small">बुवाई के बाद सिंचाई नहीं हुई हो तो बुवाई की तारीख ही डालें (पलेवा से खेत भरा माना जाएगा)।</p>
+    ${dateBox('sow', '🌱 बुवाई कब की थी?', [['15 दिन पहले', 15], ['30 दिन', 30], ['45 दिन', 45], ['60 दिन', 60], ['90 दिन', 90]], today)}
+    ${dateBox('last', '💧 पिछली सिंचाई कब की थी?', [['आज', 0], ['कल', 1], ['5 दिन पहले', 5], ['10 दिन', 10], ['15 दिन', 15], ['20 दिन', 20]], today,
+      IR.sow ? `<button class="chip" onclick="irSet('last','${IR.sow}')">सिंचाई नहीं हुई (बुवाई वाला दिन)</button>` : '')}
+    <p class="mut small">पलेवा या तेज़ बारिश (खेत भर गया हो) को भी सिंचाई मानें।</p>
     <label class="lbl">सिंचाई का तरीका</label><div class="chips">${Object.keys(IRR_EFF).map((m) => `<button class="chip ${IR.method === m ? 'on' : ''}" onclick="IR.method='${m}';IR.res=null;irRender()">${m}</button>`).join('')}</div>
     <label class="lbl">खेत का रकबा</label><div class="row"><input type="number" step="any" min="0" class="grow" value="${esc(IR.area)}" oninput="IR.area=this.value">
       <div class="chips">${Object.keys(areaUnits).map((u) => `<button class="chip ${IR.unit === u ? 'on' : ''}" onclick="IR.unit='${u}';irRender()">${u}</button>`).join('')}</div></div>
@@ -1635,6 +1647,18 @@ routes.weather = () => {
     'मिट्टी की जल-धारण क्षमता सामान्य मानों पर है — केंद्र अपने खेतों के मापे मान डालकर इसे और सटीक बना सकता है।'])}</details>`;
   return { title: 'मौसम व सिंचाई सलाह', body: h, keepScroll: IR.keep };
 };
+// तारीख चुनने का बड़ा, आसान डिब्बा — "कितने दिन पहले" के बटन + कैलेंडर
+const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+const hiDate = (v) => (v ? v.split('-').reverse().join('-') : '');
+const daysAgo = (v) => Math.round((new Date(ymd(new Date()) + 'T00:00:00') - new Date(v + 'T00:00:00')) / 864e5);
+function dateBox(key, label, quick, today, extra = '') {
+  const v = IR[key];
+  const shown = v ? `<div class="dsel">📅 <b>${hiDate(v)}</b> <span>(${daysAgo(v) === 0 ? 'आज' : daysAgo(v) === 1 ? 'कल' : daysAgo(v) + ' दिन पहले'})</span></div>` : '';
+  return `<div class="dbox"><label class="lbl">${label}</label>
+    <div class="chips">${quick.map(([t, n]) => `<button class="chip ${v === ago(n) ? 'on' : ''}" onclick="irSet('${key}','${ago(n)}')">${t}</button>`).join('')}${extra}</div>
+    <div class="drow"><span>या कैलेंडर से चुनें:</span><input type="date" max="${today}" value="${v}" onchange="irSet('${key}',this.value)"></div>${shown}</div>`;
+}
+function irSet(key, v) { IR[key] = v; IR.res = null; irRender(); }
 function irRender() { IR.keep = true; render(); IR.keep = false; }
 function irCalc() {
   if (!IR.sow) return toast('बुवाई की तारीख चुनें');

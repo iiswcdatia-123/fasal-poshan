@@ -5,7 +5,7 @@
 // • इंटरनेट हो तो पेज हर बार नया लिया जाता है (3 सेकंड में न मिले तो सहेजी प्रति)।
 // • किसानों का डेटा/लॉग (Google Sheet) इसे छुए बिना सीधे जाता है; ऑफलाइन में ऐप उसे कतार में रखता है।
 // =============================================================
-const VERSION = 'e0e4c80823';
+const VERSION = '74c1d1cc54';
 const APP = 'fp-app-' + VERSION;
 const FONTS = 'fp-fonts-v1';
 const PRECACHE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
