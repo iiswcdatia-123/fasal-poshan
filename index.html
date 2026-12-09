@@ -1534,7 +1534,10 @@ function wxSample() {
 }
 function wxDays() {
   if (!WX.rows) return [];
-  return WX.rows.data.map((w) => Object.assign({}, w, { et0: et0Day(w).et0, how: et0Day(w).method }))
+  const today = ymd(new Date());
+  // आगे की (भविष्य की) तारीख गलत प्रविष्टि है — जैसे शीट की भाषा-सेटिंग से दिन/महीना उलट जाना
+  return WX.rows.data.filter((w) => w.date && w.date <= today)
+    .map((w) => Object.assign({}, w, { et0: et0Day(w).et0, how: et0Day(w).method }))
     .sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 // ---------- ऊपर की मौसम पट्टी (हर पेज पर) ----------
